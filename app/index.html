@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#15130f">
+  <meta name="color-scheme" content="dark">
+  <title>Blaze-30</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="bar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="128 80 256 360" aria-hidden="true"><path d="M262 86c40 74 122 118 122 226 0 74-56 122-128 122s-128-48-128-122c0-62 36-98 62-140 10 46 30 70 58 80-8-58-18-110 14-166z"/></svg>
+      <span class="brand-name">Blaze-30</span>
+    </div>
+    <div class="link" id="link" data-status="disconnected">
+      <span class="link-dot" aria-hidden="true"></span>
+      <span class="link-text" id="link-text">Not connected</span>
+    </div>
+    <div class="battery" id="battery" hidden>
+      <svg viewBox="0 0 28 14" aria-hidden="true">
+        <rect class="battery-shell" x="0.75" y="0.75" width="23.5" height="12.5" rx="3"/>
+        <rect class="battery-cap" x="25.25" y="4.5" width="2" height="5" rx="1"/>
+        <rect class="battery-fill" id="battery-fill" x="3" y="3" width="0" height="8" rx="1.5"/>
+        <path class="battery-bolt" d="M13.5 2.5 10 7.6h3.2l-1 3.9 3.6-5.2h-3.2z"/>
+      </svg>
+      <span class="sr-only" id="battery-label"></span>
+    </div>
+    <button class="connect" id="connect" type="button">Connect</button>
+  </header>
+
+  <p class="notice" id="notice" role="status" hidden></p>
+  <script>
+    // Opened as a file: modules and Bluetooth can't run, so say how to open it instead.
+    if (location.protocol === 'file:') {
+      const n = document.getElementById('notice');
+      n.hidden = false;
+      n.textContent = 'This page has to be opened from a web address, not as a file. In Chrome, go to http://localhost:8030 while the app server is running.';
+      document.getElementById('connect').disabled = true;
+    }
+  </script>
+
+  <main class="rig" id="rig" aria-disabled="true">
+    <section class="unit unit-amp" aria-labelledby="h-amp">
+      <h2 id="h-amp">Amp</h2>
+      <div class="amp-types" role="radiogroup" aria-labelledby="h-amp" id="ampType"></div>
+      <div class="amp-gain" id="slot-gain"></div>
+      <div class="controls" id="slot-amp"></div>
+    </section>
+
+    <section class="unit unit-eq" aria-labelledby="h-eq">
+      <h2 id="h-eq">EQ</h2>
+      <div class="eq" id="slot-eq"></div>
+    </section>
+
+    <section class="unit unit-mod" aria-labelledby="h-mod">
+      <h2 id="h-mod">Modulation</h2>
+      <div class="chips" role="radiogroup" aria-labelledby="h-mod" id="modType"></div>
+      <div class="controls" id="slot-mod"></div>
+    </section>
+
+    <section class="unit unit-delay" aria-labelledby="h-delay">
+      <h2 id="h-delay">Delay</h2>
+      <div class="controls" id="slot-delay"></div>
+    </section>
+
+    <section class="unit unit-reverb" aria-labelledby="h-reverb">
+      <h2 id="h-reverb">Reverb</h2>
+      <div class="chips" role="radiogroup" aria-labelledby="h-reverb" id="reverbType"></div>
+      <div class="controls" id="slot-reverb"></div>
+    </section>
+  </main>
+</body>
+</html>
