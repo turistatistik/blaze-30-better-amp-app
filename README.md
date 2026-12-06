@@ -23,6 +23,11 @@ The bass / middle / treble settings in the amp's own menu are not reachable over
 
 ## Running it
 
+**Live:** <https://turistatistik.github.io/blaze-30-better-amp-app/app/> — open it in Chrome on your phone and
+use *Add to Home screen* to install it.
+
+### Locally
+
 Web Bluetooth needs Chrome (or Edge / Brave) and a secure origin: `https://…` or `http://localhost`.
 Safari and Firefox can't connect.
 
