@@ -46,6 +46,18 @@
   </script>
 
   <main class="rig" id="rig" aria-disabled="true">
+    <section class="unit unit-presets" aria-labelledby="h-presets">
+      <h2 id="h-presets">Presets</h2>
+      <ul class="presets" id="preset-list"></ul>
+      <p class="presets-empty" id="preset-empty">No presets yet. Dial in a sound, give it a name and save it.</p>
+      <form class="preset-save" id="preset-save">
+        <label class="sr-only" for="preset-name">Preset name</label>
+        <input id="preset-name" type="text" placeholder="Name this sound" maxlength="24" autocomplete="off" enterkeyhint="done" disabled>
+        <button type="submit" disabled>Save</button>
+      </form>
+      <p class="preset-status" id="preset-status" role="status"></p>
+    </section>
+
     <section class="unit unit-amp" aria-labelledby="h-amp">
       <h2 id="h-amp">Amp</h2>
       <div class="amp-types" role="radiogroup" aria-labelledby="h-amp" id="ampType"></div>

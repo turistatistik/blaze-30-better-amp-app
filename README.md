@@ -9,6 +9,7 @@ It runs in Chrome on Android and macOS, and can be installed to the home screen 
 
 | Section | Controls | Verified on the amp |
 |---|---|---|
+| Presets | Save, load and delete named sounds | — (kept in the browser) |
 | Amp | Amp type (Clean, Acoustic, Drive, Distortion, Metal), Gain, Level, Master | Amp type, Gain |
 | EQ | 7 bands, 100 Hz – 6.4 kHz, −10…+10 | ✅ |
 | Modulation | Off, Flanger, Chorus, Phaser, Wah, Vibrato; Rate, Feedback, Depth | Type ✅ |
@@ -20,6 +21,14 @@ It runs in Chrome on Android and macOS, and can be installed to the home screen 
 
 The app reads the amp's current settings when it connects, shows the battery level, and follows the
 amp's own Gain and Amp-type knobs live.
+
+Presets are stored in the browser, not in the amp: loading one sends every setting again, so the
+presets saved on the amp itself are never touched. Each browser keeps its own list (your phone and your
+Mac don't share them). Master volume, tuner and drums are not part of a preset.
+
+Over USB the amp works as an audio interface, and the signal it sends to the computer has already gone
+through the amp's amp model and effects (switching Clean → Metal changes the recording), so the
+amp's noise gate also applies when recording in GarageBand.
 
 The bass / middle / treble settings in the amp's own menu are not reachable over Bluetooth
 (see [PROTOCOL.md](PROTOCOL.md)), so the app uses the 7-band EQ for tone instead.
@@ -65,5 +74,6 @@ The full protocol, and how it was worked out, is in [PROTOCOL.md](PROTOCOL.md).
 |---|---|
 | `app/blaze.js` | Bluetooth connection, handshake, command queue, packet parsing |
 | `app/app.js` | Builds the controls and wires them to the amp |
+| `app/presets.js` | Presets kept in the browser |
 | `app/index.html`, `app/styles.css` | Layout and look |
 | `app/sw.js`, `app/manifest.webmanifest`, `app/icons/` | Installable, offline-capable PWA |

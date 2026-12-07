@@ -77,6 +77,11 @@ Sonuç: bu ayarlar BLE'den okunamıyor; ton için 7 bant EQ (`02 04 0N`, çalı�
 Aynı karşılaştırmada uygulamadan değiştirilen **reverb tone/time** (`05 03`, `05 04`) ve **reverb mix** (`02 02 01`)
 değerleri yeni dökümde değişmiş olarak geldi → bu komutlar amfiye işleniyor.
 
+## USB ses kartı
+Amfi USB ile bağlanınca ses kartı gibi görünüyor. Bilgisayara giden ses amfinin amp modelinden ve
+efektlerinden geçmiş oluyor (kayıt sırasında Clean → Metal değişince kaydedilen ses değişti, 2026-12-07).
+Yani BLE'den ayarlanan noise gate GarageBand kaydında da etkili.
+
 ## Amfi → app (FFF2): 16 bayt
 ```
 FE 0F <grup> <alt> <param> <değer> 00 … FF

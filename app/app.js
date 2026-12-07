@@ -1,4 +1,5 @@
 import { BlazeAmp, modRange } from './blaze.js';
+import { initPresets, PRESET_KEYS } from './presets.js';
 
 const AMP_TYPES = ['Clean', 'Acoustic', 'Drive', 'Distortion', 'Metal'];
 // Order verified on the amp (2026-12-07); values past 5 show garbage on the amp's screen.
@@ -52,6 +53,7 @@ const SLIDERS = {
 
 const amp = new BlazeAmp();
 const controls = new Map(); // key -> { set(value, fromAmp), setMax(max), setEnabled(bool) }
+let presets = null;
 const $ = (id) => document.getElementById(id);
 
 function buildSlider(spec) {
@@ -82,6 +84,7 @@ function buildSlider(spec) {
     known = true;
     paint();
     amp.set(spec.key, Number(input.value));
+    presets?.edited();
   });
   // Don't let the amp's echo yank the thumb while a finger is on it.
   input.addEventListener('pointerdown', () => { wrap.dataset.holding = ''; });
@@ -122,6 +125,7 @@ function buildChoice(groupId, key, names, onPick) {
     b.addEventListener('click', () => {
       select(value);
       amp.set(key, value);
+      presets?.edited();
       onPick?.(value);
     });
     group.append(b);
@@ -226,6 +230,7 @@ function applyModType(type) {
 }
 
 function setEnabled(on) {
+  presets?.setEnabled(on);
   $('rig').setAttribute('aria-disabled', String(!on));
   for (const [key, c] of controls) {
     const modParam = key === 'modRate' || key === 'modRes' || key === 'modDepth';
@@ -302,6 +307,7 @@ function init() {
   buildSwitch('drumSwitch', 'drumOn', applyDrumOn);
   buildSwitch('tunerSwitch', 'tuner', applyTunerOn);
   applyModType(0);
+  presets = initPresets({ amp, controls });
 
   const demo = new URLSearchParams(location.search).has('demo');
   if (!BlazeAmp.supported && !demo) {
@@ -325,6 +331,7 @@ function init() {
   amp.addEventListener('change', (e) => {
     // Only flash values that change after the initial read: those come from the amp's own knobs.
     controls.get(e.detail.key)?.set(e.detail.value, amp.synced);
+    if (amp.synced && PRESET_KEYS.includes(e.detail.key)) presets.edited();
   });
   amp.addEventListener('synced', () => {
     amp.synced = true;

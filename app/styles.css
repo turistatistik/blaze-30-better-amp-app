@@ -133,19 +133,22 @@ html { scrollbar-color: var(--line) var(--bg); }
 @media (min-width: 760px) {
   .rig { grid-template-columns: 1fr 1fr; }
   .unit-amp { grid-row: span 2; }
+  .unit-presets { grid-column: 1 / -1; }
 }
 @media (min-width: 1120px) {
   .rig {
     grid-template-columns: 1.15fr 1fr 1fr;
     grid-template-areas:
+      "presets presets presets"
       "amp eq eq"
       "amp mod delay"
       "amp mod reverb"
       "tuner tuner drum";
-    grid-template-rows: auto auto 1fr auto; /* the tall amp column's slack goes to the reverb row */
+    grid-template-rows: auto auto auto 1fr auto; /* the tall amp column's slack goes to the reverb row */
     align-items: start;
   }
   .unit-amp { grid-area: amp; }
+  .unit-presets { grid-area: presets; }
   .unit-eq { grid-area: eq; }
   .unit-mod { grid-area: mod; }
   .unit-delay { grid-area: delay; }
@@ -453,3 +456,46 @@ input[type="range"]:focus-visible::-webkit-slider-thumb { outline: 2px solid var
 .tuner.is-idle .tuner-needle { background: var(--ink-3); opacity: 0.4; }
 .tuner-read { margin: 0; color: var(--ink-2); font-size: 0.9375rem; min-height: 1.4em; }
 .tuner.is-tuned .tuner-read { color: var(--mint); font-weight: 600; }
+
+/* ---------- presets ---------- */
+
+.presets { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; padding: 0; list-style: none; }
+.presets:empty { display: none; }
+.preset {
+  display: flex;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel-2);
+  overflow: hidden;
+}
+.preset button { font: inherit; border: 0; background: none; color: var(--ink-2); cursor: pointer; }
+.preset-load { min-height: 40px; padding: 0 6px 0 16px; font-weight: 550; max-width: 22ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.preset-del { min-width: 40px; font-size: 1.25rem; line-height: 1; color: var(--ink-3); }
+.preset button:hover:not(:disabled) { color: var(--ink); }
+.preset button:disabled { cursor: default; }
+.preset:has([aria-current="true"]) { background: var(--mint); border-color: var(--mint); }
+.preset [aria-current="true"], .preset:has([aria-current="true"]) .preset-del { color: var(--mint-ink); font-weight: 650; }
+.presets-empty { margin: 0 0 12px; color: var(--ink-2); font-size: 0.9375rem; }
+.presets-empty[hidden] { display: none; }
+
+.preset-save { display: flex; gap: 8px; max-width: 460px; }
+.preset-save input {
+  flex: 1; min-width: 0;
+  min-height: 42px; padding: 0 14px;
+  font: inherit; color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.preset-save input::placeholder { color: var(--ink-3); }
+.preset-save input:focus-visible { outline: 2px solid var(--mint); outline-offset: 1px; border-color: transparent; }
+.preset-save button {
+  min-height: 42px; padding: 0 18px;
+  font: inherit; font-weight: 650;
+  color: var(--mint-ink); background: var(--mint);
+  border: 1px solid var(--mint); border-radius: 10px;
+  cursor: pointer;
+}
+.preset-save :disabled { opacity: 0.55; cursor: default; }
+.preset-status { margin: 10px 0 0; min-height: 1.4em; color: var(--ink-2); font-size: 0.9375rem; }
+.link-btn { font: inherit; font-weight: 650; color: var(--mint); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
