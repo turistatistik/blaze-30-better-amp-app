@@ -14,6 +14,9 @@ It runs in Chrome on Android and macOS, and can be installed to the home screen 
 | Modulation | Off, Flanger, Chorus, Phaser, Wah, Vibrato; Rate, Feedback, Depth | Type ✅ |
 | Delay | Level, Feedback, Time, Effect level | not yet |
 | Reverb | Plate / Room / Spring; Level, Tone, Time, Mix | ✅ |
+| Noise gate | Threshold, Release | not yet |
+| Tuner | On/off, string and how far off it is | not yet |
+| Drums | On/off, Pattern (1–11), Tempo, Volume | not yet |
 
 The app reads the amp's current settings when it connects, shows the battery level, and follows the
 amp's own Gain and Amp-type knobs live.

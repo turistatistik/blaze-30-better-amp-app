@@ -1,5 +1,5 @@
 // Keeps the app shell available offline. Bump VERSION when files change.
-const VERSION = 'blaze30-v2';
+const VERSION = 'blaze30-v3';
 const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'blaze.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {

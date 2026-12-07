@@ -44,7 +44,8 @@ FE 0D <grup> <alt> <param> <değer> 00 00 00 FF
 | EQ bant 1–7 | `FE0D02040NVV000000FF` (N=1..7) | 0–20, 10 = 0 (amfide −10…+10) ✅ çalışıyor |
 | Modülasyon tipi | `FE0D020500VV000000FF` | ✅ 0 kapalı, 1 Flanger, 2 Chorus, 3 Phaser, 4 Wah, 5 Vibrato (amfide doğrulandı 2026-12-07; 6+ geçersiz, ekranda Çince yazı) |
 | Mod rate / res / depth | `FE0D020501VV…` / `020502` / `020503` | seçili mod için |
-| Noise gate time | `FE0D020601VV000000FF` | |
+| Noise gate threshold | `FE0D020600VV000000FF` | aralık bilinmiyor (döküm 12 gösterdi, uygulamada 0–20) |
+| Noise gate time | `FE0D020601VV000000FF` | aralık bilinmiyor (uygulamada 0–20) |
 | Ton: bass / middle / high | `FE0D020700VV…` / `020701` / `020702` | ❌ 0–20 ile denendi, amfide etkisiz (2026-12-07). Amfinin menüdeki bass/mid/treble kodu hâlâ bilinmiyor |
 
 ### Diğer
@@ -54,12 +55,12 @@ FE 0D <grup> <alt> <param> <değer> 00 00 00 FF
 | Live mode | `FE0D010300VV000000FF` |
 | Preset **kaydet** (slot = tcMode) | `FE0D010100VV000000FF` ⚠️ |
 | Preset **yükle** (slot = tcMode) | `FE0D010200VV000000FF` |
-| Tuner aç/kapa | `FE0D060100VV000000FF` |
+| Tuner aç/kapa | `FE0D060100VV000000FF` (1 aç, 0 kapa) |
 | AUX volume | `FE0D040100VV000000FF` |
 | AUX EQ 1–7 | `FE0D04080NVV000000FF` |
 | AUX bass/mid/high | `FE0D040A00VV…` / `040A01` / `040A02` |
 | Drum machine aç/kapa | `FE0D040900VV000000FF` |
-| Drum tipi / hız / ses | `FE0D040901VV…` / `040902` / `040903` |
+| Drum tipi / hız / ses | `FE0D040901VV…` / `040902` / `040903` | tip 0–10, hız 0–15, ses 0–10 (resmi uygulamanın düğmeleri) |
 | Kayıt (AUX record) | `FE0D040600VV000000FF` |
 | Mikrofon (bu cihazda yok olabilir) | `FE0D03....` |
 
@@ -83,9 +84,12 @@ FE 0F <grup> <alt> <param> <değer> 00 … FF
 - Tek ayar raporu: komutla **aynı** `grup alt param` kodları (örn. panel gain: `FE 0F 02 03 02 VV …`).
 - Pil (`41`): `FE 0F 41 00 <şarj> <seviye> …` ~0,7 sn'de bir; şarj 0/1, seviye 0–4.
 - `FE 0F 40 00 04 VV …` → `information`
+- **Tuner** (tuner açıkken): `FE 0F 06 00 00 <tel> <sapma> …`. Tel 0 = kalın E … 5 = ince E
+  (resmi uygulamanın görsellerinden). Sapma 10 = akortlu, küçük = pes, büyük = tiz; resmi uygulama 2–18 aralığında çiziyor.
 - **Durum dökümü** (`[15] = FF`):
   - `BB`: [3] gitar vol, [4] efekt seviye, [5] amp type, [6] amp level, [7] gain, [8–14] EQ1–7
   - `BC`: [3] mod tipi, [4–12] mod0–2 rate/res/depth, [13] echo, [14] reverb
   - `BD`: [3–7] mod3–4, [8] noise thr, [9] noise time, [10–12] amp bass/mid/high, … (alanlar çakışıyor – kodda iki yorum var)
   - `BE`–`C0`: mic/AUX alanları
+  - `BF`: [8] davul aç/kapa, [9] davul tipi, [10] hız, [11] ses (BD [8]/[9] = noise gate eşik/süre)
   - Örnek (logcat): `BB 09 00 02 19 00 14 0A 0A 0A 0A 0A 0A` → vol 9, amp 2, level 25, gain 0, EQ1 20, diğer EQ 10
