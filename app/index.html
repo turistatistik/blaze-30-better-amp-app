@@ -56,6 +56,13 @@
         <button type="submit" disabled>Save</button>
       </form>
       <p class="preset-status" id="preset-status" role="status"></p>
+      <div class="preset-tools">
+        <button class="tool-btn" id="preset-export" type="button">Export</button>
+        <button class="tool-btn" id="preset-import" type="button">Import</button>
+        <input id="preset-file" type="file" accept=".json,application/json" hidden>
+        <button class="tool-btn" id="preset-midi" type="button" aria-pressed="false">MIDI pedal</button>
+      </div>
+      <p class="preset-hint">Pedal or keyboard: <kbd>Page Down</kbd>/<kbd>→</kbd> next, <kbd>Page Up</kbd>/<kbd>←</kbd> previous, <kbd>1</kbd>–<kbd>9</kbd> jump.</p>
     </section>
 
     <section class="unit unit-amp" aria-labelledby="h-amp">

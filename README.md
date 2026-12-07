@@ -9,7 +9,7 @@ It runs in Chrome on Android and macOS, and can be installed to the home screen 
 
 | Section | Controls | Verified on the amp |
 |---|---|---|
-| Presets | Save, load and delete named sounds | — (kept in the browser) |
+| Presets | Save, load, delete; switch with a pedal or keys; export / import | — (kept in the browser) |
 | Amp | Amp type (Clean, Acoustic, Drive, Distortion, Metal), Gain, Level, Master | Amp type, Gain |
 | EQ | 7 bands, 100 Hz – 6.4 kHz, −10…+10 | ✅ |
 | Modulation | Off, Flanger, Chorus, Phaser, Wah, Vibrato; Rate, Feedback, Depth | Type ✅ |
@@ -23,8 +23,13 @@ The app reads the amp's current settings when it connects, shows the battery lev
 amp's own Gain and Amp-type knobs live.
 
 Presets are stored in the browser, not in the amp: loading one sends every setting again, so the
-presets saved on the amp itself are never touched. Each browser keeps its own list (your phone and your
-Mac don't share them). Master volume, tuner and drums are not part of a preset.
+presets saved on the amp itself are never touched. Each browser keeps its own list: use **Export** on one device
+(on a phone it opens the share sheet) and **Import** on the other. Master volume, tuner and drums are not
+part of a preset.
+
+Switching presets hands-free: a Bluetooth page-turner pedal or the keyboard (Page Down / → next,
+Page Up / ← previous, 1–9 to jump), or a MIDI foot controller after pressing **MIDI pedal**
+(Program Change 0 loads the first preset).
 
 Over USB the amp works as an audio interface, and the signal it sends to the computer has already gone
 through the amp's amp model and effects (switching Clean → Metal changes the recording), so the

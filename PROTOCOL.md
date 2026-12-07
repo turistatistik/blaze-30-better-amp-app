@@ -51,7 +51,7 @@ FE 0D <grup> <alt> <param> <değer> 00 00 00 FF
 ### Diğer
 | Ayar | Bayt dizisi |
 |---|---|
-| Kulaklık | `FE0D010200VV000000FF` |
+| Kulaklık | `FE0D010200VV000000FF` ⚠️ preset yükle ile **aynı bayt** – Blaze uygulamasında kulaklık için bunu gönderen ekran yok |
 | Live mode | `FE0D010300VV000000FF` |
 | Preset **kaydet** (slot = tcMode) | `FE0D010100VV000000FF` ⚠️ |
 | Preset **yükle** (slot = tcMode) | `FE0D010200VV000000FF` |
@@ -65,6 +65,13 @@ FE 0D <grup> <alt> <param> <değer> 00 00 00 FF
 | Mikrofon (bu cihazda yok olabilir) | `FE0D03....` |
 
 ⚠️ `FE0D01010000000000FF` (index 0,16) – amacı kesin değil (kaydet/sıfırla); **göndermeyin**.
+
+## Kulaklık takılıyken hoparlörü kapatma
+Resmi Blaze uygulamasında böyle bir ayar yok. `NetData`'daki "kulaklık" komutu (`01 02 00 VV`), ana ekrandaki
+**load** düğmesinin gönderdiği preset yükleme komutuyla bayt bayt aynı; Live mode (`01 03 00 VV`) da başka bir
+preset komutuyla aynı. Amfi `FE 0F 01 02 00 VV` gönderince resmi uygulama yalnızca el sıkışmayı yeniden yapıyor.
+Bu yüzden uygulamaya eklenmedi; amfi yanındayken `?debug` ile kulaklık takıp çıkarınca gelen paket izlenip
+denenebilir.
 
 ## Bluetooth'tan erişilemeyen ayarlar (2026-12-07 testleri)
 Amfinin kendi menüsündeki **gitar bass/middle/treble** (gain'e basılı tutunca) ve **müzik bass/middle/treble**

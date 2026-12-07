@@ -27,6 +27,20 @@ function write(list) {
   localStorage.setItem(STORE, JSON.stringify(list));
 }
 
+// Keeps only known settings with byte-sized whole numbers, so a hand-edited or foreign file
+// can't send anything odd to the amp.
+function clean(raw) {
+  if (!raw || typeof raw.name !== 'string' || !raw.name.trim() || typeof raw.values !== 'object') return null;
+  const values = {};
+  for (const key of PRESET_KEYS) {
+    const v = raw.values[key];
+    if (Number.isInteger(v) && v >= 0 && v <= 100) values[key] = v;
+  }
+  return Object.keys(values).length ? { name: raw.name.trim().slice(0, 24), values } : null;
+}
+
+const FILE_NAME = 'blaze30-presets.json';
+
 export function initPresets({ amp, controls }) {
   const $ = (id) => document.getElementById(id);
   const listEl = $('preset-list');
@@ -39,6 +53,7 @@ export function initPresets({ amp, controls }) {
   let current = null; // name of the preset the amp matches, until something is changed
   let enabled = false;
   let undo = null;
+  let lastIndex = -1; // the preset loaded last, for next / previous
 
   function say(text, undoAction) {
     status.textContent = text;
@@ -82,6 +97,7 @@ export function initPresets({ amp, controls }) {
   }
 
   function apply(preset) {
+    lastIndex = presets.indexOf(preset);
     for (const key of PRESET_KEYS) {
       const value = preset.values[key];
       if (typeof value !== 'number') continue;
@@ -134,6 +150,129 @@ export function initPresets({ amp, controls }) {
     current = existing?.name ?? name;
     nameInput.value = '';
     render();
+  });
+
+  // ---------- switching by pedal or keyboard ----------
+
+  function step(by) {
+    if (!enabled || !presets.length) return;
+    const from = lastIndex < 0 ? (by > 0 ? -1 : 0) : lastIndex;
+    apply(presets[(from + by + presets.length) % presets.length]);
+  }
+
+  function jump(index) {
+    if (enabled && presets[index]) apply(presets[index]);
+  }
+
+  // Bluetooth page-turner pedals type Page Down / Page Up or the arrow keys.
+  document.addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const t = e.target;
+    if (t instanceof HTMLInputElement && t.type !== 'range' && t.type !== 'checkbox') return;
+    if (t instanceof HTMLTextAreaElement) return;
+    // Arrows belong to the focused slider or button group, unless nothing is focused.
+    const free = t === document.body || t.closest?.('.preset');
+    const by = { PageDown: 1, PageUp: -1, ...(free ? { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 } : {}) }[e.key];
+    if (by) {
+      e.preventDefault();
+      step(by);
+    } else if (/^[1-9]$/.test(e.key) && !e.repeat) {
+      jump(Number(e.key) - 1);
+    }
+  });
+
+  // MIDI foot controllers: Program Change n loads preset n + 1.
+  const midiBtn = $('preset-midi');
+  if (!navigator.requestMIDIAccess) midiBtn.hidden = true;
+  midiBtn.addEventListener('click', async () => {
+    try {
+      const access = await navigator.requestMIDIAccess();
+      const listen = () => {
+        const names = [];
+        for (const input of access.inputs.values()) {
+          input.onmidimessage = (m) => {
+            const [status, program] = m.data;
+            if ((status & 0xf0) === 0xc0) jump(program);
+          };
+          names.push(input.name);
+        }
+        midiBtn.textContent = names.length ? `MIDI: ${names.join(', ')}` : 'MIDI: no device';
+        midiBtn.setAttribute('aria-pressed', 'true');
+      };
+      access.onstatechange = listen;
+      listen();
+      say(access.inputs.size ? 'MIDI pedal ready: Program Change 0 loads the first preset.'
+        : 'No MIDI device found. Plug one in; it\'s picked up automatically.');
+    } catch {
+      say('MIDI is blocked in this browser. Allow it in the site settings and try again.');
+    }
+  });
+
+  // ---------- moving presets between devices ----------
+
+  $('preset-export').addEventListener('click', async () => {
+    if (!presets.length) {
+      say('Nothing to export yet.');
+      return;
+    }
+    const json = JSON.stringify({ app: 'blaze30', version: 1, presets }, null, 2);
+    const file = new File([json], FILE_NAME, { type: 'application/json' });
+    // On a phone, the share sheet is the easy way to send it to the Mac (or anywhere).
+    if (navigator.canShare?.({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], title: 'Blaze-30 presets' });
+        say(`Shared ${presets.length} preset${presets.length === 1 ? '' : 's'}.`);
+        return;
+      } catch (err) {
+        if (err.name === 'AbortError') return;
+      }
+    }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(file);
+    a.download = FILE_NAME;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    say(`Saved ${FILE_NAME} with ${presets.length} preset${presets.length === 1 ? '' : 's'}. Open it with Import on the other device.`);
+  });
+
+  const fileInput = $('preset-file');
+  $('preset-import').addEventListener('click', () => fileInput.click());
+  fileInput.addEventListener('change', async () => {
+    const file = fileInput.files[0];
+    fileInput.value = '';
+    if (!file) return;
+    let incoming;
+    try {
+      const data = JSON.parse(await file.text());
+      incoming = (Array.isArray(data) ? data : data.presets ?? []).map(clean).filter(Boolean);
+    } catch {
+      incoming = [];
+    }
+    if (!incoming.length) {
+      say('That file has no Blaze-30 presets in it.');
+      return;
+    }
+    const before = presets.map((p) => ({ ...p }));
+    let added = 0;
+    let replaced = 0;
+    for (const p of incoming) {
+      const same = presets.find((q) => q.name.toLowerCase() === p.name.toLowerCase());
+      if (same) {
+        same.values = p.values;
+        replaced++;
+      } else {
+        presets.push(p);
+        added++;
+      }
+    }
+    write(presets);
+    render();
+    const parts = [added && `added ${added}`, replaced && `updated ${replaced}`].filter(Boolean).join(', ');
+    say(`Imported: ${parts}.`, () => {
+      presets = before;
+      write(presets);
+      render();
+    });
   });
 
   // Another tab or window changed the list.

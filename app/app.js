@@ -308,6 +308,12 @@ function init() {
   buildSwitch('tunerSwitch', 'tuner', applyTunerOn);
   applyModType(0);
   presets = initPresets({ amp, controls });
+  // A control picked by touch or mouse lets go of focus afterwards, so a pedal sending arrow keys
+  // switches presets instead of nudging the last slider touched. Keyboard focus is left alone.
+  document.addEventListener('pointerup', () => {
+    const el = document.activeElement;
+    if (el?.matches('input[type="range"], [role="radio"], .switch')) el.blur();
+  });
 
   const demo = new URLSearchParams(location.search).has('demo');
   if (!BlazeAmp.supported && !demo) {

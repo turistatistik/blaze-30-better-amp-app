@@ -499,3 +499,22 @@ input[type="range"]:focus-visible::-webkit-slider-thumb { outline: 2px solid var
 .preset-save :disabled { opacity: 0.55; cursor: default; }
 .preset-status { margin: 10px 0 0; min-height: 1.4em; color: var(--ink-2); font-size: 0.9375rem; }
 .link-btn { font: inherit; font-weight: 650; color: var(--mint); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+
+.preset-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.tool-btn {
+  min-height: 38px; padding: 0 14px;
+  font: inherit; font-size: 0.875rem; font-weight: 550;
+  color: var(--ink-2); background: none;
+  border: 1px solid var(--line); border-radius: 999px;
+  cursor: pointer;
+}
+.tool-btn:hover { color: var(--ink); border-color: var(--ink-3); }
+.tool-btn[aria-pressed="true"] { color: var(--mint); border-color: var(--mint-soft); }
+.tool-btn[hidden] { display: none; }
+.preset-hint { margin: 12px 0 0; color: var(--ink-3); font-size: 0.8125rem; }
+.preset-hint kbd {
+  font: inherit; font-size: 0.75rem;
+  padding: 1px 5px;
+  border: 1px solid var(--line); border-radius: 4px;
+  color: var(--ink-2);
+}
