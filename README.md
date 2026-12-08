@@ -16,16 +16,13 @@ It runs in Chrome on Android and macOS, and can be installed to the home screen 
 | Delay | Level, Feedback, Time, Effect level | not yet |
 | Reverb | Plate / Room / Spring; Level, Tone, Time, Mix | ✅ |
 | Noise gate | Threshold, Release | not yet |
-| Tuner | On/off, string and how far off it is | not yet |
-| Drums | On/off, Pattern (1–11), Tempo, Volume | not yet |
 
 The app reads the amp's current settings when it connects, shows the battery level, and follows the
 amp's own Gain and Amp-type knobs live.
 
 Presets are stored in the browser, not in the amp: loading one sends every setting again, so the
 presets saved on the amp itself are never touched. Each browser keeps its own list: use **Export** on one device
-(on a phone it opens the share sheet) and **Import** on the other. Master volume, tuner and drums are not
-part of a preset.
+(on a phone it opens the share sheet) and **Import** on the other. Master volume is not part of a preset.
 
 Switching presets hands-free: a Bluetooth page-turner pedal or the keyboard (Page Down / → next,
 Page Up / ← previous, 1–9 to jump), or a MIDI foot controller after pressing **MIDI pedal**

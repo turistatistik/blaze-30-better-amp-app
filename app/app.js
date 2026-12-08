@@ -6,8 +6,6 @@ const AMP_TYPES = ['Clean', 'Acoustic', 'Drive', 'Distortion', 'Metal'];
 const MOD_TYPES = ['Off', 'Flanger', 'Chorus', 'Phaser', 'Wah', 'Vibrato'];
 const REVERB_TYPES = ['Plate', 'Room', 'Spring'];
 const EQ_BANDS = ['100', '200', '400', '800', '1.6k', '3.2k', '6.4k'];
-// The order the amp numbers the strings in its tuner reports.
-const STRINGS = ['Low E', 'A', 'D', 'G', 'B', 'High E'];
 
 const signed = (v) => (v > 0 ? `+${v}` : v < 0 ? `−${-v}` : '0');
 
@@ -25,12 +23,6 @@ const SLIDERS = {
   'slot-gate': [
     { key: 'gateThreshold', label: 'Threshold', max: 20 },
     { key: 'gateTime', label: 'Release', max: 20 },
-  ],
-  // Ranges from the official app's drum knobs.
-  'slot-drum': [
-    { key: 'drumPattern', label: 'Pattern', max: 10, format: (v) => String(v + 1) },
-    { key: 'drumTempo', label: 'Tempo', max: 15 },
-    { key: 'drumVolume', label: 'Volume', max: 10 },
   ],
   'slot-mod': [
     { key: 'modRate', label: 'Rate', max: 40 },
@@ -161,56 +153,6 @@ function buildChoice(groupId, key, names, onPick) {
   });
 }
 
-// An on/off button (aria-pressed) for a 0/1 parameter.
-function buildSwitch(id, key, onChange) {
-  const btn = $(id);
-  const show = (on) => {
-    btn.setAttribute('aria-pressed', String(on));
-    onChange?.(on);
-  };
-  btn.addEventListener('click', () => {
-    const on = btn.getAttribute('aria-pressed') !== 'true';
-    show(on);
-    amp.set(key, on ? 1 : 0);
-  });
-  controls.set(key, {
-    set(value, fromAmp) {
-      show(Boolean(value));
-      if (fromAmp) flash(btn);
-    },
-    setEnabled(on) {
-      btn.disabled = !on;
-    },
-  });
-  show(false);
-}
-
-function applyDrumOn(on) {
-  $('slot-drum').classList.toggle('is-off', !on);
-}
-
-function applyTunerOn(on) {
-  const box = $('tuner');
-  box.classList.toggle('is-idle', !on);
-  box.classList.remove('is-tuned');
-  box.querySelectorAll('.tuner-strings li').forEach((li) => li.classList.remove('is-on'));
-  box.style.setProperty('--pos', '50%');
-  $('tuner-read').textContent = on ? 'Play a string.' : 'Turn the tuner on and play a string.';
-}
-
-// offset: 10 = in tune, lower = flat, higher = sharp (the official app shows about 2…18).
-function onTuner({ string, offset }) {
-  if (!amp.state.tuner) return;
-  const box = $('tuner');
-  const off = Math.max(-8, Math.min(8, offset - 10));
-  box.style.setProperty('--pos', `${50 + off * 6}%`);
-  box.classList.toggle('is-tuned', off === 0);
-  box.querySelectorAll('.tuner-strings li').forEach((li, i) => li.classList.toggle('is-on', i === string));
-  const name = STRINGS[string] ?? 'String';
-  $('tuner-read').textContent = off === 0 ? `${name}: in tune`
-    : `${name}: ${off < 0 ? 'flat, tune up' : 'sharp, tune down'}`;
-}
-
 function flash(el) {
   el.classList.remove('flash');
   void el.offsetWidth; // restart the animation
@@ -304,15 +246,13 @@ function init() {
   buildChoice('ampType', 'ampType', AMP_TYPES);
   buildChoice('modType', 'modType', MOD_TYPES, applyModType);
   buildChoice('reverbType', 'reverbType', REVERB_TYPES);
-  buildSwitch('drumSwitch', 'drumOn', applyDrumOn);
-  buildSwitch('tunerSwitch', 'tuner', applyTunerOn);
   applyModType(0);
   presets = initPresets({ amp, controls });
   // A control picked by touch or mouse lets go of focus afterwards, so a pedal sending arrow keys
   // switches presets instead of nudging the last slider touched. Keyboard focus is left alone.
   document.addEventListener('pointerup', () => {
     const el = document.activeElement;
-    if (el?.matches('input[type="range"], [role="radio"], .switch')) el.blur();
+    if (el?.matches('input[type="range"], [role="radio"]')) el.blur();
   });
 
   const demo = new URLSearchParams(location.search).has('demo');
@@ -324,16 +264,6 @@ function init() {
 
   amp.addEventListener('status', (e) => onStatus(e.detail));
   amp.addEventListener('battery', (e) => onBattery(e.detail));
-  amp.addEventListener('tuner', (e) => onTuner(e.detail));
-  amp.addEventListener('status', (e) => {
-    if (e.detail.status !== 'connected') controls.get('tuner').set(0, false);
-  });
-  // Don't leave the amp stuck in tuner mode when the app goes to the background.
-  document.addEventListener('visibilitychange', () => {
-    if (!document.hidden || !amp.state.tuner) return;
-    controls.get('tuner').set(0, false);
-    amp.set('tuner', 0);
-  });
   amp.addEventListener('change', (e) => {
     // Only flash values that change after the initial read: those come from the amp's own knobs.
     controls.get(e.detail.key)?.set(e.detail.value, amp.synced);

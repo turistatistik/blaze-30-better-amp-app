@@ -4,7 +4,7 @@
 const STORE = 'blaze30.presets';
 
 // Sent in this order. modType goes before its Rate/Feedback/Depth, because those belong to the
-// selected modulation. Master volume, tuner and drums are left out on purpose: a preset is a sound.
+// selected modulation. Master volume is left out on purpose: a preset is a sound.
 export const PRESET_KEYS = [
   'ampType', 'gain', 'ampLevel',
   'eq1', 'eq2', 'eq3', 'eq4', 'eq5', 'eq6', 'eq7',

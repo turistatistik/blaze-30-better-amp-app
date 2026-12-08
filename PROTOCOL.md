@@ -55,11 +55,11 @@ FE 0D <grup> <alt> <param> <değer> 00 00 00 FF
 | Live mode | `FE0D010300VV000000FF` |
 | Preset **kaydet** (slot = tcMode) | `FE0D010100VV000000FF` ⚠️ |
 | Preset **yükle** (slot = tcMode) | `FE0D010200VV000000FF` |
-| Tuner aç/kapa | `FE0D060100VV000000FF` (1 aç, 0 kapa) |
+| Tuner aç/kapa | `FE0D060100VV000000FF` (1 aç, 0 kapa) ❌ Blaze'de çalışmadı (2026-12-08), uygulamadan kaldırıldı |
 | AUX volume | `FE0D040100VV000000FF` |
 | AUX EQ 1–7 | `FE0D04080NVV000000FF` |
 | AUX bass/mid/high | `FE0D040A00VV…` / `040A01` / `040A02` |
-| Drum machine aç/kapa | `FE0D040900VV000000FF` |
+| Drum machine aç/kapa | `FE0D040900VV000000FF` ❌ Blaze'de çalışmadı (2026-12-08), uygulamadan kaldırıldı |
 | Drum tipi / hız / ses | `FE0D040901VV…` / `040902` / `040903` | tip 0–10, hız 0–15, ses 0–10 (resmi uygulamanın düğmeleri) |
 | Kayıt (AUX record) | `FE0D040600VV000000FF` |
 | Mikrofon (bu cihazda yok olabilir) | `FE0D03....` |
