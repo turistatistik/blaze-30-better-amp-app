@@ -1,5 +1,9 @@
 import { BlazeAmp, modRange } from './blaze.js';
 import { initPresets, PRESET_KEYS } from './presets.js';
+import { initTuner } from './tuner.js';
+import { initMetronome } from './metronome.js';
+import { initStage } from './stage.js';
+import { STARTERS } from './starters.js';
 
 const AMP_TYPES = ['Clean', 'Acoustic', 'Drive', 'Distortion', 'Metal'];
 // Order verified on the amp (2026-12-07); values past 5 show garbage on the amp's screen.
@@ -248,6 +252,11 @@ function init() {
   buildChoice('reverbType', 'reverbType', REVERB_TYPES);
   applyModType(0);
   presets = initPresets({ amp, controls });
+  $('preset-starters').addEventListener('click', () => presets.addStarters(STARTERS));
+  initStage(presets);
+  // These two don't need the amp's Bluetooth, so they work in any browser (Safari, iPhone too).
+  initTuner();
+  initMetronome();
   // A control picked by touch or mouse lets go of focus afterwards, so a pedal sending arrow keys
   // switches presets instead of nudging the last slider touched. Keyboard focus is left alone.
   document.addEventListener('pointerup', () => {

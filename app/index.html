@@ -61,6 +61,8 @@
         <button class="tool-btn" id="preset-import" type="button">Import</button>
         <input id="preset-file" type="file" accept=".json,application/json" hidden>
         <button class="tool-btn" id="preset-midi" type="button" aria-pressed="false">MIDI pedal</button>
+        <button class="tool-btn" id="preset-starters" type="button">Add starter sounds</button>
+        <button class="tool-btn tool-btn-strong" id="stage-open" type="button">Stage mode</button>
       </div>
       <p class="preset-hint">Pedal or keyboard: <kbd>Page Down</kbd>/<kbd>→</kbd> next, <kbd>Page Up</kbd>/<kbd>←</kbd> previous, <kbd>1</kbd>–<kbd>9</kbd> jump.</p>
     </section>
@@ -95,6 +97,63 @@
       <div class="chips" role="radiogroup" aria-labelledby="h-reverb" id="reverbType"></div>
       <div class="controls" id="slot-reverb"></div>
     </section>
+
+    <section class="unit unit-tuner unit-free" aria-labelledby="h-tuner">
+      <div class="unit-head">
+        <h2 id="h-tuner">Tuner</h2>
+        <button class="tool-btn tool-btn-strong" id="tuner-start" type="button" aria-pressed="false">Start tuner</button>
+      </div>
+      <div class="tuner is-idle" id="tuner">
+        <div class="tuner-top">
+          <output class="tuner-note" id="tuner-note" aria-hidden="true">–</output>
+          <ol class="tuner-strings" aria-hidden="true">
+            <li>E</li><li>A</li><li>D</li><li>G</li><li>B</li><li>E</li>
+          </ol>
+        </div>
+        <div class="tuner-meter" aria-hidden="true">
+          <span class="tuner-scale"><span>♭</span><span>♯</span></span>
+          <span class="tuner-needle"></span>
+        </div>
+        <p class="tuner-read" id="tuner-read" aria-live="polite"></p>
+        <label class="tuner-input" hidden>Input
+          <select id="tuner-input"></select>
+        </label>
+      </div>
+    </section>
+
+    <section class="unit unit-metro unit-free" aria-labelledby="h-metro">
+      <div class="unit-head">
+        <h2 id="h-metro">Metronome</h2>
+        <button class="tool-btn tool-btn-strong" id="metro-start" type="button" aria-pressed="false">Start</button>
+      </div>
+      <div class="metro-tempo">
+        <button class="step-btn" id="metro-down" type="button" aria-label="Slower">−</button>
+        <p class="metro-bpm"><output id="metro-bpm">100</output> <span>BPM</span></p>
+        <button class="step-btn" id="metro-up" type="button" aria-label="Faster">+</button>
+      </div>
+      <div class="ctl ctl-metro">
+        <label class="sr-only" for="c-metro-bpm">Tempo</label>
+        <input id="c-metro-bpm" type="range" min="40" max="240" step="1" value="100">
+      </div>
+      <div class="metro-row">
+        <div class="chips metro-beats" role="radiogroup" aria-label="Beats per bar" id="metro-beats"></div>
+        <button class="tool-btn" id="metro-tap" type="button">Tap tempo</button>
+      </div>
+      <div class="metro-dots" id="metro-dots" aria-hidden="true"></div>
+    </section>
   </main>
+
+  <div class="stage" id="stage" role="dialog" aria-modal="true" aria-labelledby="stage-name" hidden>
+    <button class="stage-close" id="stage-close" type="button">Exit stage mode</button>
+    <div class="stage-now">
+      <p class="stage-pos" id="stage-pos"></p>
+      <h2 class="stage-name" id="stage-name"></h2>
+      <p class="stage-note" id="stage-note" role="status"></p>
+    </div>
+    <div class="stage-nav">
+      <button class="stage-btn" id="stage-prev" type="button"><span aria-hidden="true">‹</span> Previous</button>
+      <button class="stage-btn" id="stage-next" type="button">Next <span aria-hidden="true">›</span></button>
+    </div>
+  </div>
 </body>
 </html>

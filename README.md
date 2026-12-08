@@ -9,7 +9,9 @@ It runs in Chrome on Android and macOS, and can be installed to the home screen 
 
 | Section | Controls | Verified on the amp |
 |---|---|---|
-| Presets | Save, load, delete; switch with a pedal or keys; export / import | — (kept in the browser) |
+| Presets | Save, load, delete; switch with a pedal or keys; export / import; 10 starter sounds; stage mode | — (kept in the browser) |
+| Tuner | Listens through the microphone (or the amp's USB input on a Mac) | — (doesn't use the amp) |
+| Metronome | 40–240 BPM, 2–7 beats per bar, accent, tap tempo | — (plays from the phone / Mac) |
 | Amp | Amp type (Clean, Acoustic, Drive, Distortion, Metal), Gain, Level, Master | Amp type, Gain |
 | EQ | 7 bands, 100 Hz – 6.4 kHz, −10…+10 | ✅ |
 | Modulation | Off, Flanger, Chorus, Phaser, Wah, Vibrato; Rate, Feedback, Depth | Type ✅ |
@@ -23,6 +25,14 @@ amp's own Gain and Amp-type knobs live.
 Presets are stored in the browser, not in the amp: loading one sends every setting again, so the
 presets saved on the amp itself are never touched. Each browser keeps its own list: use **Export** on one device
 (on a phone it opens the share sheet) and **Import** on the other. Master volume is not part of a preset.
+
+**Stage mode** shows the current preset in big letters with big Previous / Next buttons and keeps the
+screen awake. **Add starter sounds** adds ten starting points (Clean Sparkle, Funk Clean, 80s Chorus,
+Acoustic Strum, Surf Spring, Blues Crunch, Classic Rock, Rock Lead, Metal Rhythm, Ambient Swells); they
+leave amp level, master volume and the noise gate alone.
+
+The tuner and metronome don't need the amp (the amp's own tuner and drum machine don't respond over
+Bluetooth), so they work even in Safari or on an iPhone.
 
 Switching presets hands-free: a Bluetooth page-turner pedal or the keyboard (Page Down / → next,
 Page Up / ← previous, 1–9 to jump), or a MIDI foot controller after pressing **MIDI pedal**
@@ -76,6 +86,10 @@ The full protocol, and how it was worked out, is in [PROTOCOL.md](PROTOCOL.md).
 |---|---|
 | `app/blaze.js` | Bluetooth connection, handshake, command queue, packet parsing |
 | `app/app.js` | Builds the controls and wires them to the amp |
-| `app/presets.js` | Presets kept in the browser |
+| `app/presets.js` | Presets kept in the browser, pedal switching, export / import |
+| `app/starters.js` | The starter sounds |
+| `app/stage.js` | Stage mode |
+| `app/tuner.js` | Microphone tuner (autocorrelation pitch detection) |
+| `app/metronome.js` | Metronome on the Web Audio clock |
 | `app/index.html`, `app/styles.css` | Layout and look |
 | `app/sw.js`, `app/manifest.webmanifest`, `app/icons/` | Installable, offline-capable PWA |

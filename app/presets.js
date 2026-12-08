@@ -54,6 +54,7 @@ export function initPresets({ amp, controls }) {
   let enabled = false;
   let undo = null;
   let lastIndex = -1; // the preset loaded last, for next / previous
+  const listeners = new Set(); // stage mode follows the list through these
 
   function say(text, undoAction) {
     status.textContent = text;
@@ -72,6 +73,8 @@ export function initPresets({ amp, controls }) {
   }
 
   function render() {
+    const view = { names: presets.map((p) => p.name), current, lastIndex, enabled };
+    listeners.forEach((fn) => fn(view));
     listEl.replaceChildren(...presets.map((p) => {
       const li = document.createElement('li');
       li.className = 'preset';
@@ -112,6 +115,8 @@ export function initPresets({ amp, controls }) {
   function remove(preset) {
     const index = presets.indexOf(preset);
     presets.splice(index, 1);
+    if (index === lastIndex) lastIndex = -1;
+    else if (index < lastIndex) lastIndex--;
     write(presets);
     if (current === preset.name) current = null;
     render();
@@ -171,7 +176,7 @@ export function initPresets({ amp, controls }) {
     if (t instanceof HTMLInputElement && t.type !== 'range' && t.type !== 'checkbox') return;
     if (t instanceof HTMLTextAreaElement) return;
     // Arrows belong to the focused slider or button group, unless nothing is focused.
-    const free = t === document.body || t.closest?.('.preset');
+    const free = t === document.body || t.closest?.('.preset, .stage');
     const by = { PageDown: 1, PageUp: -1, ...(free ? { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 } : {}) }[e.key];
     if (by) {
       e.preventDefault();
@@ -285,6 +290,29 @@ export function initPresets({ amp, controls }) {
   render();
 
   return {
+    step,
+    onChange(fn) {
+      listeners.add(fn);
+      render();
+    },
+    // Adds the given presets, skipping names already in the list.
+    addStarters(list) {
+      const before = presets.slice();
+      const have = new Set(presets.map((p) => p.name.toLowerCase()));
+      const fresh = list.filter((p) => !have.has(p.name.toLowerCase())).map((p) => ({ name: p.name, values: { ...p.values } }));
+      if (!fresh.length) {
+        say('The starter sounds are already in your list.');
+        return;
+      }
+      presets.push(...fresh);
+      write(presets);
+      render();
+      say(`Added ${fresh.length} starter sound${fresh.length === 1 ? '' : 's'}.`, () => {
+        presets = before;
+        write(presets);
+        render();
+      });
+    },
     setEnabled(on) {
       enabled = on;
       render();
